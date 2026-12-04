@@ -29,7 +29,11 @@ export class GameManagerService {
 
     game.on('getAvailableMove', () => {
       this.broadcastAvailableMove(game, server);
-    })
+    });
+
+    game.on('tokenMove', (tokenOwnerPlayerId: string) => {
+      this.broadcastPlayerTokenMove(game, server, tokenOwnerPlayerId);
+    });
 
     game.on('stageClear', () => {
       game.players.forEach(player => {
@@ -67,6 +71,15 @@ export class GameManagerService {
     game.players.forEach(player => {
       const playerSocket = server.sockets.sockets.get(player.socketId);
       playerSocket.emit('getAvailableMove', player.state.getAvailableMove());
+    });
+  }
+
+  private broadcastPlayerTokenMove(game: Game, server: Server, tokenOwnerPlayerId?: string) {
+    const tokens = game.getPlayerTokens(tokenOwnerPlayerId);
+    game.players.forEach(player => {
+      if (player.id === tokenOwnerPlayerId) return;
+      const playerSocket = server.sockets.sockets.get(player.socketId);
+      playerSocket?.emit('getPlayerTokenMove', tokens);
     });
   }
 }

@@ -1,0 +1,22 @@
+<div class="token-container">
+  @for (player of players(); track player.id; let playerIdx = $index) {
+    @for (pos of tokens()[player.id]; track $index; let tokenIdx = $index) {
+      @if (pos) {
+        @if (playerIdx === 0) {
+          <div class="player-token" [ngClass]="getColorStr(player.color)"
+            [style.top.px]="pos.y"
+            [style.left.px]="pos.x"
+            cdkDrag
+            (cdkDragMoved)="onDragMoved($event, tokenIdx)"
+            (cdkDragEnded)="onDragEnded($event, player.id, tokenIdx)"
+          ></div>
+        } @else {
+          <div class="player-token other-player" [ngClass]="getColorStr(player.color)"
+            [style.top.px]="pos.y"
+            [style.left.px]="pos.x"
+          ></div>
+        }
+      }
+    }
+  }
+</div>

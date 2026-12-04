@@ -5,15 +5,31 @@
       (click)="onSelectPlayer(player.id)"
     >
       <mat-card-header>
-        <div class="player-token">
-          <div class="token-img" [ngClass]="getColorStr(player.color)"></div>
-        </div>
+        <div class="player-token" [ngClass]="getColorStr(player.color)"></div>
         <div class="player-name">{{ player.name }}</div>
       </mat-card-header>
       <mat-card-content>
-        <div class="deck-info">
-          <img class="deck-icon" src="/asset/deck_icon.png">
-          <span class="deck-num">{{ player.deckNum }}</span>
+        <div class="player-info">
+          <div class="deck-info">
+            <img class="deck-icon" src="/asset/deck_icon.png">
+            <span class="deck-num">{{ player.deckNum }}</span>
+          </div>
+          <div class="token-container">
+            @for (pos of tokens()[player.id]; track $index; let tokenIdx = $index) {
+              <div class="token-slot">
+                @if (pos === null) {
+                  @if (playerIdx === 0) {
+                    <div class="player-token" [ngClass]="getColorStr(player.color)"
+                      cdkDrag
+                      (cdkDragEnded)="onDragEndToken($event, player.id, tokenIdx)"
+                    ></div>
+                  } @else {
+                    <div class="player-token" [ngClass]="getColorStr(player.color)"></div>
+                  }
+                }
+              </div>
+            }
+          </div>
         </div>
         <div class="hand-card">
           @for (card of player.hand; track card.id; let cardIdx = $index) {

@@ -7,7 +7,7 @@ import {
   ConnectedSocket
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { GameEvent } from '@shared/types';
+import { GameEvent, Position } from '@shared/types';
 import { GameManagerService } from './game-manager.service';
 
 @WebSocketGateway({ cors: { origin: process.env.FRONTEND_URL ?? 'http://localhost:4200' } })
@@ -19,7 +19,6 @@ export class GameGateway implements OnGatewayDisconnect {
   ) {}
 
   handleDisconnect(client: Socket) {
-
   }
 
   @SubscribeMessage('loadGame')
@@ -35,6 +34,7 @@ export class GameGateway implements OnGatewayDisconnect {
     }
     game.emitGameData();
     game.emitAvailableMove();
+    client.emit('getPlayerTokenMove', game.getPlayerTokens());
   }
 
   @SubscribeMessage(GameEvent.SELECT_CARD)
@@ -153,5 +153,14 @@ export class GameGateway implements OnGatewayDisconnect {
     const game = this.gameManager.getGameById(data.roomId);
     game.confirmAction(client.data.playerId);
   }
-  
+
+  @SubscribeMessage(GameEvent.MOVE_TOKEN)
+  moveToken(
+    @MessageBody() data: { roomId: string, tokenIdx: number, pos: Position | null },
+    @ConnectedSocket() client
+  ) {
+    const game = this.gameManager.getGameById(data.roomId);
+    game.movePlayerToken(client.data.playerId, data.tokenIdx, data.pos);
+    game.emitTokenMove(client.data.playerId);
+  }
 }

@@ -1,4 +1,4 @@
-import { Color, CardData, PlayerData } from "@shared/types";
+import { Color, CardData, PlayerData, Position } from "@shared/types";
 import { Deck } from "./Deck";
 import { Card } from "./Card";
 import { Game } from "./Game";
@@ -11,7 +11,8 @@ export class Player {
   color: Color;
   hand: Card[] = [];
   deck: Deck = new Deck([]);
-  state!: PlayerState;
+  token: (Position | null)[] = [null, null];
+  state: PlayerState;
   
   readonly game: Game;
 
@@ -35,6 +36,17 @@ export class Player {
     const card: Card = this.hand[cardIdx]!;
     this.hand.splice(cardIdx, 1);
     return card;
+  }
+
+  moveToken(tokenIdx: number, pos: Position | null) {
+    if (tokenIdx !== 0 && tokenIdx !== 1) return;
+    if (pos === null) {
+      this.token[tokenIdx] = null;
+      return;
+    }
+    if (!Number.isFinite(pos?.x) || !Number.isFinite(pos?.y)) return;
+
+    this.token[tokenIdx] = { x: pos.x, y: pos.y };
   }
 
   turnEnd() {

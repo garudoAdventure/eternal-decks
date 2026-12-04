@@ -11,5 +11,6 @@ export enum GameEvent {
   SELECT_FIELD_ETERNAL = 'selectFieldEternal',
   ROTATE_CARD = 'rotateCard',
   USE_CARD = 'useCard',
-  CONFIRM_ACTION = 'confirmAction'
+  CONFIRM_ACTION = 'confirmAction',
+  MOVE_TOKEN = 'moveToken'
 }

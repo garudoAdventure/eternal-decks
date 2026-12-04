@@ -1,0 +1,38 @@
+.token-container {
+  position: relative;
+  top: 0px;
+  left: 0px;
+
+  .player-token {
+    width: 40px;
+    height: 40px;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+
+    background-image: url("/asset/playerToken.png");
+    background-repeat: no-repeat;
+    background-size: 80px 80px;
+    background-position: 0 0;
+
+    &.red { background-position: 0 0; }
+    &.blue { background-position: -40px 0; }
+    &.green { background-position: 0 -40px; }
+    &.yellow { background-position: -40px -40px; }
+
+    // 其他玩家的 token 不能擋住底下卡牌的點擊
+    &.other-player {
+      pointer-events: none;
+      transition: top 0.1s linear, left 0.1s linear;
+    }
+
+    &.cdk-drag {
+      cursor: grab;
+    }
+
+    &.cdk-drag-dragging {
+      cursor: grabbing;
+      z-index: 1000;
+    }
+  }
+}

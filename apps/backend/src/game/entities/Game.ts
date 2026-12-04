@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import { Color, GameBoard, GameOverReason, PlayerData } from '@shared/types'
+import { Color, GameBoard, GameOverReason, PlayerData, PlayerTokens, Position } from '@shared/types'
 import { Field } from './Field';
 import { River } from './River';
 import { Player } from './Player';
@@ -115,6 +115,10 @@ export class Game extends EventEmitter {
 
   rotateCard(id: string, cardIdx: number) {
     this.players.find((p: Player) => p.id == id)!.state.rotateCard(cardIdx);
+  }
+
+  movePlayerToken(id: string, tokenIdx: number, pos: Position | null) {
+    this.players.find((p: Player) => p.id == id)!.moveToken(tokenIdx, pos);
   }
 
   getStar(starIdx: number) {
@@ -241,11 +245,25 @@ export class Game extends EventEmitter {
     };
   }
 
+  // 只傳移動者的 token，避免其他玩家拖曳中的位置被舊資料覆蓋；不指定玩家時回傳全部
+  getPlayerTokens(tokenOwnerPlayerId?: string): PlayerTokens {
+    const tokens: PlayerTokens = {};
+    this.players.forEach(player => {
+      if (tokenOwnerPlayerId && player.id !== tokenOwnerPlayerId) return;
+      tokens[player.id] = player.token;
+    });
+    return tokens;
+  }
+
   emitGameData() {
     this.emit('updateGameData');
   }
 
   emitAvailableMove() {
     this.emit('getAvailableMove');
+  }
+
+  emitTokenMove(tokenOwnerPlayerId?: string) {
+    this.emit('tokenMove', tokenOwnerPlayerId);
   }
 }

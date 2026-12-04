@@ -9,6 +9,7 @@ import { SocketService } from '../../core/socket.service';
 import { GameBoardStateService } from '../gameBoardState.service';
 import { GameActionStateService } from '../gameActionState.service';
 import { FieldDropZoneService } from '../field/field-drop-zone.service';
+import { PlayerTokenService } from '../player-token-overlay/player-token.service';
 
 @Component({
   selector: 'app-player-area',
@@ -24,8 +25,10 @@ export class PlayerArea {
   private gameBoardState = inject(GameBoardStateService);
   private gameActionState = inject(GameActionStateService);
   private dropZone = inject(FieldDropZoneService);
+  private playerTokenService = inject(PlayerTokenService);
 
   players = this.gameBoardState.players;
+  tokens = this.playerTokenService.tokens;
   selectedCard = this.gameActionState.selectedCard;
   validField = this.gameActionState.validField;
   validPlayer = this.gameActionState.validPlayer;
@@ -68,6 +71,14 @@ export class PlayerArea {
 
   resetCardDragDistance() {
     this.cardDragDistance = 0;
+  }
+
+  onDragEndToken(event: CdkDragEnd, playerId: string, tokenIdx: number) {
+    event.source.reset();
+    if (!this.playerTokenService.isInGameBoardRect(event.dropPoint)) return;
+
+    const pos = this.playerTokenService.screenToBoardPos(event.dropPoint);
+    this.playerTokenService.placeToken(playerId, tokenIdx, pos);
   }
 
   onDragStarted(event: CdkDragStart, idx: number) {

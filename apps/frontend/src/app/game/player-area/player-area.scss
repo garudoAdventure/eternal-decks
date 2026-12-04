@@ -34,21 +34,17 @@
   }
 
   .player-token {
-    display: flex;
+    width: 40px;
+    height: 40px;
+    background-image: url("/asset/playerToken.png");
+    background-repeat: no-repeat;
+    background-size: 80px 80px;
+    background-position: 0 0;
 
-    .token-img {
-      width: 40px;
-      height: 40px;
-      background-image: url("/asset/playerToken.png");
-      background-repeat: no-repeat;
-      background-size: 80px 80px;
-      background-position: 0 0;
-
-      &.red { background-position: 0 0; }
-      &.blue { background-position: -40px 0; }
-      &.green { background-position: 0 -40px; }
-      &.yellow { background-position: -40px -40px; }
-    }
+    &.red { background-position: 0 0; }
+    &.blue { background-position: -40px 0; }
+    &.green { background-position: 0 -40px; }
+    &.yellow { background-position: -40px -40px; }
   }
 
   .player-name {
@@ -57,18 +53,34 @@
     margin-left: 16px;
   }
 
-  .deck-info {
+  .player-info {
     display: flex;
-    align-items: center;
     padding-bottom: 16px;
 
-    .deck-icon {
-      max-width: 40px;
-      margin-right: 16px;
+    .deck-info {
+      display: flex;
+      align-items: center;
+      margin-right: 15px;
+
+      .deck-icon {
+        max-width: 40px;
+        margin-right: 16px;
+      }
+
+      .deck-num {
+        font-size: 26px;
+      }
     }
 
-    .deck-num {
-      font-size: 26px;
+    .token-container {
+      display: flex;
+
+      .token-slot {
+        width: 40px;
+        height: 40px;
+        border: 1px dashed black;
+        margin-right: 5px;
+      }
     }
   }
 
