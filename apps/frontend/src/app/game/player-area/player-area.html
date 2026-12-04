@@ -49,7 +49,7 @@
                 [cdkDragData]="cardIdx"
                 (cdkDragStarted)="onDragStarted($event, cardIdx)"
                 (cdkDragMoved)="onDragMoved($event)"
-                (cdkDragEnded)="onDragEnded($event, card.id)"
+                (cdkDragEnded)="onDragEnded($event)"
               >
                 <app-card [card]="card"></app-card>
                 @if (card.type == CardType.ABILITY) {

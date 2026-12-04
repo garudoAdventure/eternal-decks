@@ -99,7 +99,7 @@ export class PlayerArea {
     this.cardDragDistance = Math.sqrt(x * x + y * y);
   }
 
-  onDragEnded(event: CdkDragEnd, cardId: string) {
+  onDragEnded(event: CdkDragEnd) {
     const cardIdx = this.draggingCardIdx;
     this.draggingCardIdx = null;
 
