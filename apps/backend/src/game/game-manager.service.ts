@@ -59,6 +59,11 @@ export class GameManagerService {
     return this.games.get(id);
   }
 
+  deleteGame(id: string) {
+    this.games.get(id)?.removeAllListeners();
+    this.games.delete(id);
+  }
+
   private broadcastGameData(game: Game, server: Server) {
     game.players.forEach(player => {
       const playerSocket = server.sockets.sockets.get(player.socketId);

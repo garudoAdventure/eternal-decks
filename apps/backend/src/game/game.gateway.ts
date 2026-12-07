@@ -27,6 +27,7 @@ export class GameGateway implements OnGatewayDisconnect {
     @ConnectedSocket() client
   ) {
     const game = this.gameManager.getGameById(data.roomId);
+    if (!game) return;
     const playerId = client.data.playerId;
     const player = game.players.find(p => p.id == playerId);
     if (player) {

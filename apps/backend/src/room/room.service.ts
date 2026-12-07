@@ -10,6 +10,8 @@ export class RoomService {
   handleDisconnect(playerId: string): Room[] {
     const affected: Room[] = [];
     for (const room of this.allRooms.values()) {
+      // 開局後斷線（關閉或重新整理分頁）仍保留在房間內，重新整理後可透過 loadGame 回到遊戲
+      if (room.status !== RoomStatus.WAITING) { continue; }
       if (room.players.some((p) => p.playerId == playerId)) {
         const updated = this.leaveRoom(room.id, playerId);
         if (updated) { affected.push(updated); }
@@ -55,6 +57,10 @@ export class RoomService {
       return undefined;
     }
     return room;
+  }
+
+  deleteRoom(roomId: string) {
+    this.allRooms.delete(roomId);
   }
 
   listRooms(): Room[] {
