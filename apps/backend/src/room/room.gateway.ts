@@ -95,6 +95,19 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.broadcastRoomList();
   }
 
+  // 已開局的房間只有原本的玩家能回到遊戲
+  @SubscribeMessage('rejoinGame')
+  rejoinGame(
+    @MessageBody() data: { roomId: string },
+    @ConnectedSocket() client: Socket
+  ) {
+    const room = this.roomService.listRooms().find((r) => r.id == data.roomId);
+    if (!room || room.status === RoomStatus.WAITING) { return; }
+    if (!room.players.some((p) => p.playerId == client.data.playerId)) { return; }
+    client.join(room.id);
+    client.emit('rejoinGame', room.id);
+  }
+
   @SubscribeMessage('leaveRoom')
   leaveRoom(
     @MessageBody() data: { roomId: string },
@@ -134,5 +147,6 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
     room.status = RoomStatus.GAME_START;
     this.gameManager.createGame(data.roomId, room.players, this.server);
     this.server.to(data.roomId).emit('roomUpdated', room);
+    this.broadcastRoomList();
   }
 }

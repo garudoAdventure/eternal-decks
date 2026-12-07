@@ -9,7 +9,14 @@
   @for (room of rooms(); track $index) {
     <mat-card class="room">
       <mat-card-header>
-        <mat-card-title>{{ room.name }}</mat-card-title>
+        <mat-card-title>
+          {{ room.name }}
+          @if (room.status === RoomStatus.WAITING) {
+            <span class="status waiting">等待中</span>
+          } @else {
+            <span class="status playing">遊戲中</span>
+          }
+        </mat-card-title>
       </mat-card-header>
       <mat-card-content>
         <p>關卡: {{ room.stage }}</p>
