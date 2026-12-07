@@ -1,101 +1,86 @@
-# EternalDecks
+# Eternal Decks
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+2–4 人的多人連線卡牌遊戲。前端 Angular、後端 NestJS + Socket.IO。
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## 功能
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+- **即時多人對戰**：建立或加入房間，2–4 人滿員後開局，所有操作經由 Socket.IO 即時同步。
+- **房間大廳**：房間列表即時顯示人數與狀態（等待中／遊戲中）。
+- **回到遊戲**：開局後重新整理分頁，或回到房間列表再按「加入」，都能回到原本的遊戲；所有玩家都離線 30 秒後，房間與遊戲才會被清除。
+- **權威伺服器**：遊戲規則與狀態只存在後端，前端只送出玩家意圖、渲染伺服器推送的結果；每位玩家收到的資料是個別產生的，他人手牌會被隱藏。
+- **卡片動畫**：以 GSAP Flip 實作卡片、寶石與星星的移動動畫，伺服器推送的更新會排隊依序播放。
 
-## Run tasks
+## 操作方法
 
-To run the dev server for your app, use:
+畫面上方會顯示目前該做什麼（例如「請打出一張牌，或是使用愛心，或是生成水晶。」），當下可以操作的物件會以高亮標示。
+
+| 操作 | 方式 |
+| --- | --- |
+| 出牌到場地 | 將手牌拖曳到可放置的場地上 |
+| 出牌到河流區 | 將手牌拖曳到河流區，出牌後回合結束 |
+| 選擇手牌 | 點擊手牌（可多選），例如生成寶石前先選好要打出的牌 |
+| 使用能力牌 | 點擊能力牌上的 ✓ 按鈕 |
+| 旋轉手牌 | 點擊一般牌上的旋轉按鈕 |
+| 使用愛心、生成寶石 | 點擊高亮的愛心或寶石 |
+| 選擇玩家、場上的牌、神獸、河流區的牌 | 能力或規則要求選擇時，點擊高亮的目標 |
+| 確認、結束回合 | 點擊畫面上方出現的按鈕 |
+| 放置標記 | 將玩家區的玩家標記拖曳到棋盤上任意位置，其他玩家也看得到 |
+| 查看卡牌 | 滑鼠停在卡牌上約 1 秒，會顯示放大圖 |
+
+## 技術
+
+| 部分 | 技術 |
+| --- | --- |
+| 前端 | Angular 22（standalone 元件、signal）、SCSS、GSAP |
+| 後端 | NestJS 11、Socket.IO 4、JWT 訪客登入 |
+| 共用 | TypeScript、Nx monorepo |
+
+## 專案結構
+
+```
+apps/
+  frontend/          Angular 前端（port 4200）
+  backend/           NestJS 後端（port 3000，REST 前綴 /api），遊戲規則與狀態在 src/game/
+libs/
+  shared-types/      前後端共用的型別與 enum（@shared/types）
+```
+
+### 架構重點
+
+- **玩家狀態機**：遊戲流程以 State pattern 實作（`apps/backend/src/game/PlayerState/`）。每位玩家持有一個 `PlayerState`，基底類別的操作都是空實作，子類別只覆寫當下允許的操作，不合時機的操作自然會被忽略。
+- **兩個推送頻道**：`updateGameData` 推送棋盤資料，`getAvailableMove` 推送目前可做的操作（提示訊息、按鈕、可選物件），前端據此決定哪些物件可以點擊。
+- **規則與傳輸層分離**：`Game` 只發出事件，不碰 socket，由 `GameManagerService` 轉送給各玩家。
+
+## 開始使用
+
+需要 Node.js 與 npm。
 
 ```sh
+npm install
+```
+
+在根目錄建立 `.env`：
+
+```sh
+JWT_SECRET=任意字串                    # 必填
+FRONTEND_URL=http://localhost:4200     # 選填，CORS 來源
+PORT=3000                              # 選填
+```
+
+分別啟動後端與前端：
+
+```sh
+npx nx serve backend
 npx nx serve frontend
 ```
 
-To create a production bundle:
+開啟 http://localhost:4200 。每個瀏覽器分頁是獨立的玩家，開 2–4 個分頁加入同一個房間即可開局。
+
+## 建置
 
 ```sh
-npx nx build frontend
+npx nx build frontend              # dist/apps/frontend
+npx nx build backend               # dist/apps/backend
 ```
 
-To see all available targets to run for a project, run:
-
-```sh
-npx nx show project frontend
-```
-
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-Use the plugin's generator to create new projects.
-
-To generate a new application, use:
-
-```sh
-npx nx g @nx/angular:app demo
-```
-
-To generate a new library, use:
-
-```sh
-npx nx g @nx/angular:lib mylib
-```
-
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
-
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+前端正式版連線的後端網址設定在 `apps/frontend/src/app/core/api-config.ts`。
